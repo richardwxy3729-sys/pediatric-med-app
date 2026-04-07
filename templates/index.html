@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>儿科用药智能查询系统</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⚕</span>
+      <div>
+        <div class="logo-title">儿科用药智能查询</div>
+        <div class="logo-sub">Pediatric Medication Assistant</div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="#query-section">药物查询</a>
+      <a href="#drug-db">药物数据库</a>
+      <a href="#disclaimer-footer">免责声明</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== Hero Banner ===== -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1>儿科临床用药辅助决策</h1>
+    <p>输入患儿症状、年龄与体重，系统自动推荐常用药物并精确计算个体化剂量范围</p>
+    <div class="hero-badges">
+      <span class="badge badge-blue">20 种常用儿科药物</span>
+      <span class="badge badge-green">按体重精确计算</span>
+      <span class="badge badge-orange">详细用药注意事项</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 查询表单 ===== -->
+<main class="main-content">
+  <section id="query-section" class="card query-card">
+    <div class="card-header">
+      <span class="card-header-icon">🔍</span>
+      <h2>患儿信息录入</h2>
+    </div>
+    <form id="query-form" autocomplete="off">
+      <!-- 症状输入 -->
+      <div class="form-group">
+        <label for="symptoms">
+          症状描述 <span class="required">*</span>
+          <span class="label-hint">（可输入多个症状，如：发热、咳嗽、腹泻）</span>
+        </label>
+        <div class="symptom-shortcuts">
+          <span class="shortcut-label">快速选择：</span>
+          <button type="button" class="symptom-tag" data-symptom="发热">🌡 发热</button>
+          <button type="button" class="symptom-tag" data-symptom="咳嗽有痰">💨 咳嗽有痰</button>
+          <button type="button" class="symptom-tag" data-symptom="干咳">🫁 干咳</button>
+          <button type="button" class="symptom-tag" data-symptom="腹泻">🤢 腹泻</button>
+          <button type="button" class="symptom-tag" data-symptom="过敏性鼻炎">🌸 过敏</button>
+          <button type="button" class="symptom-tag" data-symptom="哮喘喘息">💨 哮喘</button>
+          <button type="button" class="symptom-tag" data-symptom="流感发热身痛">🦠 流感</button>
+          <button type="button" class="symptom-tag" data-symptom="便秘">🔄 便秘</button>
+          <button type="button" class="symptom-tag" data-symptom="细菌感染肺炎">🦠 细菌感染</button>
+          <button type="button" class="symptom-tag" data-symptom="贫血面色苍白">🩸 贫血</button>
+        </div>
+        <textarea
+          id="symptoms"
+          name="symptoms"
+          rows="3"
+          placeholder="例如：发热38.5°C、咳嗽有痰、流鼻涕 3天"
+          required
+        ></textarea>
+      </div>
+
+      <!-- 年龄 + 体重 -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="age_value">
+            患儿年龄 <span class="required">*</span>
+          </label>
+          <div class="input-with-unit">
+            <input
+              type="number"
+              id="age_value"
+              name="age_value"
+              min="0"
+              max="216"
+              step="0.1"
+              placeholder="数值"
+              required
+            />
+            <select id="age_unit" name="age_unit">
+              <option value="months">月龄</option>
+              <option value="years">岁</option>
+            </select>
+          </div>
+          <div class="field-hint" id="age-hint"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="weight_kg">
+            体重（kg）<span class="required">*</span>
+          </label>
+          <div class="input-with-unit">
+            <input
+              type="number"
+              id="weight_kg"
+              name="weight_kg"
+              min="0.5"
+              max="150"
+              step="0.1"
+              placeholder="体重"
+              required
+            />
+            <span class="unit-label">kg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 提交 -->
+      <button type="submit" class="btn-primary" id="submit-btn">
+        <span class="btn-icon">💊</span>
+        智能推荐用药
+      </button>
+    </form>
+  </section>
+
+  <!-- ===== 免责声明条 ===== -->
+  <div class="disclaimer-bar">
+    <span class="disclaimer-icon">⚠️</span>
+    本系统仅供临床辅助参考，<strong>不替代执业医师诊断与处方</strong>。
+    最终用药方案须由医师结合患儿实际情况决定，严格遵照药品说明书使用。
+  </div>
+
+  <!-- ===== 结果区域 ===== -->
+  <section id="results-section" class="results-section hidden">
+    <div class="results-header">
+      <h2>推荐用药方案</h2>
+      <div class="query-info" id="query-info"></div>
+    </div>
+    <div id="results-container"></div>
+  </section>
+
+  <!-- ===== 空状态 ===== -->
+  <div id="empty-state" class="empty-state">
+    <div class="empty-icon">💉</div>
+    <p>请填写患儿信息后点击「智能推荐用药」</p>
+  </div>
+
+  <!-- ===== 加载中 ===== -->
+  <div id="loading-state" class="loading-state hidden">
+    <div class="spinner"></div>
+    <p>正在分析症状，匹配药物数据库...</p>
+  </div>
+
+  <!-- ===== 错误状态 ===== -->
+  <div id="error-state" class="error-state hidden">
+    <div class="error-icon">⚠️</div>
+    <p id="error-message"></p>
+  </div>
+
+  <!-- ===== 药物数据库 ===== -->
+  <section id="drug-db" class="card drug-db-card">
+    <div class="card-header">
+      <span class="card-header-icon">📋</span>
+      <h2>内置药物数据库（20种）</h2>
+    </div>
+    <div id="drug-list" class="drug-list">
+      <div class="spinner small"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer id="disclaimer-footer" class="footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>⚕ 儿科用药智能查询</h4>
+      <p>基于循证医学原则，收录20种儿科常用药物。数据仅供参考。</p>
+    </div>
+    <div class="footer-col">
+      <h4>使用说明</h4>
+      <ul>
+        <li>剂量依据体重按 mg/kg 计算</li>
+        <li>年龄限制依据药品说明书</li>
+        <li>液体剂量已换算为 ml</li>
+        <li>实际用药请遵医嘱</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>免责声明</h4>
+      <p>本工具不构成医疗建议，不替代医师诊断。药物信息以最新药品说明书为准。</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2024 儿科用药查询系统 · 仅供临床参考</div>
+</footer>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
